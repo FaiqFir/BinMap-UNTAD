@@ -1,13 +1,13 @@
 /* ============================================
    DATA LAYER - localStorage management
-   Handles all data: bins, reports, submissions
+   Handles all data: bins, reports
    ============================================ */
 
-const STORAGE_KEY = 'petaSampah_data_v1';
+const STORAGE_KEY = 'petaSampah_data_v3';
 const ADMIN_PASSWORD = 'admin123'; // Hardcoded admin password
 
 // UNTAD (Universitas Tadulako) center - Palu, Sulawesi Tengah
-const UNTAD_CENTER = [-0.8364, 119.8932];
+const UNTAD_CENTER = [-0.841508, 119.893071];
 
 // Category definitions
 const CATEGORIES = {
@@ -32,19 +32,89 @@ const REPORT_TYPES = {
 };
 
 /**
+ * Accepted field-name aliases for imported data.
+ * Longitude: lng / lon / long / longitude / x
+ * Latitude : lat / latitude / y
+ */
+const LON_KEYS = ['lng', 'lon', 'long', 'longitude', 'x'];
+const LAT_KEYS = ['lat', 'latitude', 'y'];
+
+const CATEGORY_ALIASES = {
+  'organik': 'organik', 'sampah organik': 'organik',
+  'anorganik': 'anorganik', 'non organik': 'anorganik', 'non-organik': 'anorganik',
+  'b3': 'b3', 'b-3': 'b3', 'berbahaya': 'b3', 'limbah berbahaya': 'b3',
+  'campur': 'campur', 'campuran': 'campur'
+};
+
+const STATUS_ALIASES = {
+  'terurus': 'terurus', 'masih terurus': 'terurus', 'baik': 'terurus', 'hijau': 'terurus',
+  'tidak terurus': 'tidak_terurus', 'tidak_terurus': 'tidak_terurus',
+  'buruk': 'tidak_terurus', 'merah': 'tidak_terurus', 'rusak': 'tidak_terurus'
+};
+
+function pickNumber(raw, keys) {
+  for (const key of keys) {
+    const value = raw[key];
+    if (value === undefined || value === null || value === '') continue;
+    const num = typeof value === 'number' ? value : parseFloat(String(value).replace(',', '.'));
+    if (!isNaN(num)) return num;
+  }
+  return NaN;
+}
+
+function normalizeCategories(value) {
+  const list = Array.isArray(value) ? value : (typeof value === 'string' ? value.split(/[;,|/]/) : []);
+  const out = [];
+  list.forEach(item => {
+    const key = CATEGORY_ALIASES[String(item).trim().toLowerCase()];
+    if (key && !out.includes(key)) out.push(key);
+  });
+  return out;
+}
+
+/**
+ * Normalize one bin record. Unknown extra attributes are kept as-is.
+ */
+function normalizeBin(raw) {
+  const r = raw || {};
+  const categories = normalizeCategories(r.categories);
+  const status = STATUS_ALIASES[String(r.status || '').trim().toLowerCase()];
+  return {
+    ...r,
+    id: String(r.id || ('bin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+    name: String(r.name || r.nama || 'Tempat sampah'),
+    lat: pickNumber(r, LAT_KEYS),
+    lng: pickNumber(r, LON_KEYS),
+    categories: categories.length ? categories : ['campur'],
+    floor: String(r.floor || r.lantai || ''),
+    description: String(r.description || r.descriptio || r.deskripsi || ''),
+    status: status || 'terurus',
+    photo: r.photo || null,
+    reportStatus: ['pending', 'approved', 'rejected'].includes(r.reportStatus) ? r.reportStatus : 'approved',
+    createdAt: r.createdAt || new Date().toISOString()
+  };
+}
+
+/**
  * Get all data from localStorage.
  * If empty, initialize with sample data.
  */
 function getData() {
   let raw = localStorage.getItem(STORAGE_KEY);
+  let data = null;
   if (raw) {
-    try { return JSON.parse(raw); }
+    try { data = JSON.parse(raw); }
     catch (e) { console.warn('Corrupt data, resetting'); }
   }
-  // First time: init with sample data
-  const init = { bins: SAMPLE_BINS, reports: [] };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
-  return init;
+  if (!data || !Array.isArray(data.bins)) {
+    // First time: init with sample data
+    data = { bins: BIN_DATA.map(normalizeBin), reports: [] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return data;
+  }
+  data.bins = data.bins.map(normalizeBin);
+  data.reports = Array.isArray(data.reports) ? data.reports : [];
+  return data;
 }
 
 /**
@@ -66,17 +136,17 @@ function saveData(data) {
  * Get all APPROVED bins (visible on public map).
  */
 function getApprovedBins() {
-  return getData().bins.filter(b => b.submissionStatus === 'approved');
+  return getData().bins.filter(b => b.reportStatus === 'approved');
 }
 
 /**
- * Get all pending submissions (for admin review).
+ * Get all pending reports (for admin review).
  * Combines pending new bins + pending reports.
  */
 function getPendingItems() {
   const data = getData();
   const pendingBins = data.bins
-    .filter(b => b.submissionStatus === 'pending')
+    .filter(b => b.reportStatus === 'pending')
     .map(b => ({ kind: 'new_bin', bin: b, createdAt: b.createdAt }));
   const pendingReports = data.reports
     .filter(r => r.status === 'pending')
@@ -86,17 +156,17 @@ function getPendingItems() {
 }
 
 /**
- * Add a new bin (new submission).
+ * Add a new bin (new report).
  * Will appear on map only after admin approves.
  */
 function addBin(binData) {
   const data = getData();
-  const newBin = {
+  const newBin = normalizeBin({
     id: 'bin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     ...binData,
-    submissionStatus: 'pending',
+    reportStatus: 'pending',
     createdAt: new Date().toISOString()
-  };
+  });
   data.bins.push(newBin);
   saveData(data);
   return newBin;
@@ -123,7 +193,7 @@ function addReport(binId, reportData) {
 
 /**
  * Approve a pending item.
- * For new_bin: change submissionStatus to 'approved'
+ * For new_bin: change reportStatus to 'approved'
  * For report: change status to 'approved' AND update the bin's status if applicable
  */
 function approvePending(itemRef) {
@@ -131,7 +201,7 @@ function approvePending(itemRef) {
   if (itemRef.kind === 'new_bin') {
     const bin = data.bins.find(b => b.id === itemRef.bin.id);
     if (bin) {
-      bin.submissionStatus = 'approved';
+      bin.reportStatus = 'approved';
       saveData(data);
       return true;
     }
@@ -146,7 +216,7 @@ function approvePending(itemRef) {
       } else if (report.type === 'tidak_ada') {
         // Mark bin as removed - hide from map
         const bin = data.bins.find(b => b.id === report.binId);
-        if (bin) bin.submissionStatus = 'rejected';
+        if (bin) bin.reportStatus = 'rejected';
       } else if (report.type === 'rusak') {
         const bin = data.bins.find(b => b.id === report.binId);
         if (bin) bin.status = 'tidak_terurus';
@@ -184,7 +254,7 @@ function rejectPending(itemRef) {
  */
 function getStats() {
   const data = getData();
-  const bins = data.bins.filter(b => b.submissionStatus === 'approved');
+  const bins = data.bins.filter(b => b.reportStatus === 'approved');
   const reports = data.reports;
 
   return {
@@ -197,7 +267,7 @@ function getStats() {
       b3:       bins.filter(b => b.categories.includes('b3')).length,
       campur:   bins.filter(b => b.categories.includes('campur')).length
     },
-    pendingNewBins: data.bins.filter(b => b.submissionStatus === 'pending').length,
+    pendingNewBins: data.bins.filter(b => b.reportStatus === 'pending').length,
     pendingReports: reports.filter(r => r.status === 'pending').length,
     totalReports: reports.length
   };
@@ -232,106 +302,4 @@ function findNearestBins(userLat, userLng, categoriesFilter, limit = 5) {
   return withDist.slice(0, limit);
 }
 
-/* ============================================
-   SAMPLE DATA - 8 dummy bins around UNTAD area
-   These are FICTITIOUS coordinates, reasonable
-   for demo purposes.
-   ============================================ */
-const SAMPLE_BINS = [
-  {
-    id: 'bin_sample_001',
-    name: 'TPS Fakultas Teknik',
-    lat: -0.8355, lng: 119.8925,
-    categories: ['organik', 'anorganik'],
-    floor: 'Lantai 1',
-    description: 'Samping pintu masuk utama Fakultas Teknik, dekat pos satpam.',
-    status: 'terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:00:00.000Z'
-  },
-  {
-    id: 'bin_sample_002',
-    name: 'TPS Kantin Pusat',
-    lat: -0.8368, lng: 119.8938,
-    categories: ['organik', 'anorganik', 'campur'],
-    floor: 'Outdoor',
-    description: 'Area kantin pusat, melayani sampah dari aktivitas makan mahasiswa.',
-    status: 'terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:05:00.000Z'
-  },
-  {
-    id: 'bin_sample_003',
-    name: 'TPS Perpustakaan',
-    lat: -0.8372, lng: 119.8922,
-    categories: ['anorganik', 'campur'],
-    floor: 'Lantai 1',
-    description: 'Depan pintu masuk Perpustakaan Universitas Tadulako.',
-    status: 'terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:10:00.000Z'
-  },
-  {
-    id: 'bin_sample_004',
-    name: 'TPS Fakultas Ekonomi',
-    lat: -0.8350, lng: 119.8940,
-    categories: ['organik', 'anorganik'],
-    floor: 'Lantai 1',
-    description: 'Area lobby Fakultas Ekonomi, dilengkapi tempat sampah terpilah.',
-    status: 'terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:15:00.000Z'
-  },
-  {
-    id: 'bin_sample_005',
-    name: 'TPS Student Center',
-    lat: -0.8362, lng: 119.8918,
-    categories: ['organik', 'anorganik', 'b3', 'campur'],
-    floor: 'Outdoor',
-    description: 'Pusat kegiatan mahasiswa, menerima semua jenis sampah termasuk B3 (baterai, lampu).',
-    status: 'terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:20:00.000Z'
-  },
-  {
-    id: 'bin_sample_006',
-    name: 'TPS Gedung Rektorat',
-    lat: -0.8345, lng: 119.8930,
-    categories: ['anorganik', 'campur'],
-    floor: 'Lantai 1',
-    description: 'Area depan Gedung Rektorat UNTAD.',
-    status: 'tidak_terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:25:00.000Z'
-  },
-  {
-    id: 'bin_sample_007',
-    name: 'TPS Masjid',
-    lat: -0.8375, lng: 119.8945,
-    categories: ['organik', 'anorganik', 'campur'],
-    floor: 'Outdoor',
-    description: 'Area wudhu dan halaman Masjid Universitas Tadulako.',
-    status: 'terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:30:00.000Z'
-  },
-  {
-    id: 'bin_sample_008',
-    name: 'TPS Fakultas Keguruan',
-    lat: -0.8380, lng: 119.8915,
-    categories: ['anorganik', 'campur'],
-    floor: 'Lantai 2',
-    description: 'Lantai 2 Fakultas Keguruan, dekat ruang dosen.',
-    status: 'tidak_terurus',
-    photo: null,
-    submissionStatus: 'approved',
-    createdAt: '2026-09-15T08:35:00.000Z'
-  }
-];
+/* Data titik sampah Dimuat dari data/bins.js (hasil import Titik_Bin.gpkg) */

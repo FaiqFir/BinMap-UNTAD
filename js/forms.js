@@ -118,7 +118,7 @@ function submitAddBin() {
   });
 
   closeAddModal();
-  showToast('Terima kasih. Lokasi Anda diverifikasi admin sebelum muncul di peta.', 'success', 6000);
+  showToast('Terima kasih. Laporan lokasi Anda diverifikasi admin sebelum muncul di peta.', 'success', 6000);
 }
 
 // ===== LAPOR KONDISI =====

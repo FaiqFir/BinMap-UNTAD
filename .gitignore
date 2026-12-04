@@ -1,0 +1,7 @@
+# Output screenshot & laporan - tidak perlu masuk repo
+reports/
+
+# lock file LibreOffice
+.~lock.*
+
+.DS_Store

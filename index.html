@@ -134,7 +134,6 @@
         <span>Campur</span>
       </label>
     </fieldset>
-    <p class="text-muted text-small mt-2">Centang kategori untuk filter. Tidak ada centang = tampilkan semua.</p>
 
     <h2 class="section-title">Tampilan Peta</h2>
     <fieldset class="chip-group">
@@ -145,14 +144,13 @@
       </label>
       <label class="chip" for="mapStyleSatellite">
         <input type="radio" id="mapStyleSatellite" name="mapStyle" value="satellite">
-        <span>Satelit (Esri)</span>
+        <span>Satelit</span>
       </label>
       <label class="chip" for="mapStyleGoogle">
         <input type="radio" id="mapStyleGoogle" name="mapStyle" value="google" checked>
-        <span>Google Hybrid</span>
+        <span>Satelit + Label</span>
       </label>
     </fieldset>
-    <p class="text-muted text-small mt-2">Satelit untuk orientasi lapangan, Jalan untuk nama jalan dan akses.</p>
 
     <h2 class="section-title">Aksi Cepat</h2>
     <div class="stack">
@@ -189,7 +187,7 @@
     </div>
 
     <p class="notice mt-4">
-      Klik marker untuk detail lokasi. Semua submission diverifikasi admin sebelum tampil di peta.
+      Klik marker untuk detail lokasi. Semua laporan diverifikasi admin sebelum tampil di peta.
     </p>
   </aside>
 
@@ -343,6 +341,7 @@
 </dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/bins.js"></script>
 <script src="js/data.js"></script>
 <script src="js/map.js"></script>
 <script src="js/forms.js"></script>

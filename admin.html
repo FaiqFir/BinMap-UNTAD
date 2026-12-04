@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BinMap UNTAD</title>
-  <meta name="description" content="BinMap UNTAD - dashboard admin untuk moderasi submission tempat sampah di Universitas Tadulako.">
+  <meta name="description" content="BinMap UNTAD - dashboard admin untuk moderasi laporan tempat sampah di Universitas Tadulako.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
 </head>
@@ -63,7 +63,7 @@
 <div id="loginView" class="login-card card">
   <img src="assets/logo-untad.png" alt="Logo Universitas Tadulako" width="72" height="72">
   <h2>BinMap UNTAD</h2>
-  <p>Admin Dashboard - moderasi submission</p>
+  <p>Admin Dashboard - moderasi laporan</p>
   <div class="field">
     <label for="adminPassword">Password admin</label>
     <input type="password" id="adminPassword" name="password" autocomplete="current-password">
@@ -131,24 +131,25 @@
     <div class="stat-card card warning">
       <div class="label">
         <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
-        Total Laporan Masuk
+        Laporan Kondisi
       </div>
       <div class="value" id="statTotalReports">0</div>
-      <div class="sub">Semua laporan kondisi</div>
+      <div class="sub">Laporan kondisi dari pengguna</div>
     </div>
   </div>
 
   <section class="pending-section card" aria-labelledby="pendingTitle">
     <h2 id="pendingTitle">
       <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
-      Submission Tertunda (<span id="pendingCount">0</span>)
+      Laporan Tertunda (<span id="pendingCount">0</span>)
     </h2>
-    <p class="text-muted text-small">Tinjau dan setujui atau tolak submission dari pengguna.</p>
+    <p class="text-muted text-small">Tinjau dan setujui atau tolak laporan dari pengguna.</p>
     <div id="pendingList"></div>
   </section>
 </div>
 </main>
 
+<script src="data/bins.js"></script>
 <script src="js/data.js"></script>
 <script src="js/admin.js"></script>
 <script>

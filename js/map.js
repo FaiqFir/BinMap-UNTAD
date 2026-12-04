@@ -15,7 +15,7 @@ let activeCategories = []; // Empty = all
 let currentPopupBinId = null;
 
 function initMap() {
-  map = L.map('map', { zoomControl: true }).setView(UNTAD_CENTER, 17);
+  map = L.map('map', { zoomControl: true }).setView(UNTAD_CENTER, 18);
   initBaseLayers();
   markersLayer = L.layerGroup().addTo(map);
   renderMarkers();
@@ -55,7 +55,7 @@ function initBaseLayers() {
     googleFailed += 1;
     if (googleFailed >= 8 && googleLoaded === 0) {
       setBaseLayer('satellite');
-      showToast('Tile Google tidak termuat, beralih ke Satelit (Esri)', 'info');
+      showToast('Tile satelit + label tidak termuat, beralih ke Satelit', 'info');
     }
   });
 
@@ -120,6 +120,7 @@ function focusOnUserLocation(uLat, uLng, { announce = false } = {}) {
 function renderMarkers() {
   markersLayer.clearLayers();
   const bins = getApprovedBins().filter(b => {
+    if (!Number.isFinite(b.lat) || !Number.isFinite(b.lng)) return false;
     if (activeCategories.length === 0) return true;
     return b.categories.some(c => activeCategories.includes(c));
   });

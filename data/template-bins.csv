@@ -1,0 +1,9 @@
+id,name,lat,lon,categories,floor,description,status,photo,reportStatus,createdAt
+bin_sample_001,TPS Fakultas Teknik,-0.8355,119.8925,organik;anorganik,Lantai 1,Samping pintu masuk utama Fakultas Teknik dekat pos satpam,terurus,,approved,2026-09-15T08:00:00.000Z
+bin_sample_002,TPS Kantin Pusat,-0.8368,119.8938,organik;anorganik;campur,Outdoor,Area kantin pusat melayani sampah dari aktivitas makan mahasiswa,terurus,,approved,2026-09-15T08:05:00.000Z
+bin_sample_003,TPS Perpustakaan,-0.8372,119.8922,anorganik;campur,Lantai 1,Depan pintu masuk Perpustakaan Universitas Tadulako,terurus,,approved,2026-09-15T08:10:00.000Z
+bin_sample_004,TPS Fakultas Ekonomi,-0.8350,119.8940,organik;anorganik,Lantai 1,Area lobby Fakultas Ekonomi dilengkapi tempat sampah terpilah,terurus,,approved,2026-09-15T08:15:00.000Z
+bin_sample_005,TPS Student Center,-0.8362,119.8918,organik;anorganik;b3;campur,Outdoor,Pusat kegiatan mahasiswa menerima semua jenis sampah termasuk B3,terurus,,approved,2026-09-15T08:20:00.000Z
+bin_sample_006,TPS Gedung Rektorat,-0.8345,119.8930,anorganik;campur,Lantai 1,Area depan Gedung Rektorat UNTAD,tidak_terurus,,approved,2026-09-15T08:25:00.000Z
+bin_sample_007,TPS Masjid,-0.8375,119.8945,organik;anorganik;campur,Outdoor,Area wudhu dan halaman Masjid Universitas Tadulako,terurus,,approved,2026-09-15T08:30:00.000Z
+bin_sample_008,TPS Fakultas Keguruan,-0.8380,119.8915,anorganik;campur,Lantai 2,Lantai 2 Fakultas Keguruan dekat ruang dosen,tidak_terurus,,approved,2026-09-15T08:35:00.000Z

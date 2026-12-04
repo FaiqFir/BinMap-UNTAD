@@ -53,7 +53,7 @@ function renderDashboard() {
   if (pending.length === 0) {
     list.innerHTML = '<div class="empty-state">'
       + '<svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg>'
-      + 'Tidak ada submission yang perlu diverifikasi.'
+      + 'Tidak ada laporan yang perlu diverifikasi.'
       + '</div>';
     return;
   }
@@ -71,7 +71,7 @@ function renderDashboard() {
         + '<div class="pending-item" data-id="' + bin.id + '" data-kind="new_bin">'
         + thumb
         + '  <div class="meta">'
-        + '    <span class="type-badge">TAMBAH LOKASI BARU</span>'
+        + '    <span class="type-badge">LAPORAN LOKASI BARU</span>'
         + '    <h4>' + escapeHtml(bin.name) + '</h4>'
         + '    <p>' + cats + '</p>'
         + (bin.floor ? '    <p>' + escapeHtml(bin.floor) + '</p>' : '')
@@ -120,7 +120,7 @@ function handleApprove(id, kind) {
     ? { kind: 'new_bin', bin: data.bins.find(b => b.id === id) }
     : { kind: 'report', report: data.reports.find(r => r.id === id) };
   if (approvePending(itemRef)) {
-    showToast('Submission disetujui', 'success');
+    showToast('Laporan disetujui', 'success');
     renderDashboard();
   }
 }
@@ -131,7 +131,7 @@ function handleReject(id, kind) {
     ? { kind: 'new_bin', bin: data.bins.find(b => b.id === id) }
     : { kind: 'report', report: data.reports.find(r => r.id === id) };
   if (rejectPending(itemRef)) {
-    showToast('Submission ditolak', 'info');
+    showToast('Laporan ditolak', 'info');
     renderDashboard();
   }
 }
